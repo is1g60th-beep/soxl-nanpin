@@ -159,7 +159,8 @@
     const fxWeekend = C.isFxWeekend(ny), usOpen = C.isUsRegularSession(ny);
     switch (kind) {
       case 'quote': return Math.max(10, s.refreshSecQuote) * 1000 * (usOpen ? 1 : 10); // 休場中は10倍（Finnhubは枠に余裕あり）
-      case 'fx': return fxWeekend ? Infinity : Math.max(300, s.refreshSecFx) * 1000;
+      // 週末休場中も、端末の値が古ければ6時間に1回取りに行く（金曜の終値を得るため。1日4回程度）
+      case 'fx': return fxWeekend ? 6 * 3600000 : Math.max(300, s.refreshSecFx) * 1000;
       case 'weekly': case 'market': return (usOpen ? Math.max(30, s.refreshMinRsi) : 360) * 60000; // 休場中は6時間
       case 'vix': return (fxWeekend ? 720 : 60) * 60000;
       default: return 3600000;

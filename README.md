@@ -21,7 +21,7 @@ scripts/  … ブラウザでの動作確認（モックAPI）
 | データ保存 | 端末内（localStorage）＋JSONバックアップ | 一人で使う前提。端末間の同期は今後の拡張（下記） |
 
 **Twelve Data無料枠（1分8回・1日800回）への対策**：Workerのキャッシュは `workers.dev` のURLでは効かないため、アプリ側で呼び出しを抑えています。
-- 為替は5分ごとに取得し、週末休場中（NY時間 金曜17時〜日曜17時）は取得しません。
+- 為替は5分ごとに取得します。週末休場中（NY時間 金曜17時〜日曜17時）は6時間に1回だけ取得します（端末の値が古いときに金曜の終値を得るため）。
 - 週足と相場環境は、米国の取引時間中は1時間ごと、それ以外は6時間ごとに取得します。VIX（FRED）は1時間ごと、週末は12時間ごとです。
 - 更新ボタンを連打しても、株価は5秒、その他は20秒以内なら再取得しません。
 - HTTP 429（上限超過）を受けると、Twelve Data系の取得を15分間止めます。その間は、鮮度の条件を満たす前回値で計算を続けます（取引時間中の株価は5分、為替は30分まで）。
@@ -110,5 +110,5 @@ APIを設定しなくても、「手入力」モードで株価・為替・RSI�
 
 ```
 node --test tests/core.test.js tests/worker.test.mjs   # 計算・セキュリティ・相場環境・Workerのテスト31件
-pip install playwright && python3 scripts/e2e.py && python3 scripts/ratelimit_test.py && python3 scripts/startup_stale_test.py   # 画面の動作確認（モックAPI）
+pip install playwright && python3 scripts/e2e.py && python3 scripts/ratelimit_test.py && python3 scripts/startup_stale_test.py && python3 scripts/weekend_fx_test.py   # 画面の動作確認（モックAPI）
 ```
