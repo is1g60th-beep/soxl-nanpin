@@ -23,7 +23,11 @@ with sync_playwright() as p:
     ctx.add_init_script(f"if(!sessionStorage.getItem('init')){{localStorage.setItem('soxl-nanpin-v1', {json.dumps(json.dumps(state))});sessionStorage.setItem('init','1')}}")
     ctx.add_init_script("const of=window.fetch;window.__fx=[];window.fetch=(u,o)=>{if(String(u).includes('/api/fx'))window.__fx.push(Date.now());return of(u,o)}")
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.clock.install()
+    # 平日の為替開場中に固定（実行日時に左右されないように）: 2026-11-24(火) 10:00 JST = 11-23(月) 20:00 NY
+    import datetime
+    T0 = datetime.datetime(2026, 11, 24, 1, 0, 0, tzinfo=datetime.timezone.utc)
+    pg.clock.install(time=T0)
+    off['ms'] = int(T0.timestamp() * 1000) - int(time.time() * 1000)
     def adv(ms):
         pg.clock.run_for(ms); off['ms']+=ms; pg.wait_for_timeout(30)  # 実時間の通信が終わるのを待つ
     pg.goto('http://127.0.0.1:8767/index.html'); pg.wait_for_timeout(800)
